@@ -1,117 +1,157 @@
+; Port of the kak/Helix Fortran highlights ($config/kak/tree-sitter/queries/fortran)
+; to Zed's capture names.
+;
+; Precedence: Helix/kak take the FIRST matching pattern, Zed takes the LAST one
+; for the same node. So this file runs in the reverse order of the kak file:
+; generic captures first, specific ones last.
+;
+; Capture mapping (kak -> Zed): @namespace -> @type, @constant.numeric ->
+; @number, @variable.builtin -> @variable.special (@boolean for literals),
+; @keyword.control.* / @keyword.operator -> @keyword, @function.call ->
+; @function. The kak trick `"end" @number` is not needed: "end" is left
+; uncaptured, so it takes the colour of its end_*_statement.
+
+(identifier) @variable
+(module_name) @variable
+
+; Whole statements: fallback colour for tokens that have no capture of their own.
 [
- (identifier)
- (module_name)
-] @variable
+ (module_procedure_statement)
+ (end_module_procedure_statement)
+ (submodule_statement)
+ (end_submodule_statement)
+ (function_statement)
+ (end_function_statement)
+ (subroutine_statement)
+ (end_subroutine_statement)
+ (module_statement)
+ (end_module_statement)
+ (program_statement)
+ (end_program_statement)
+ (interface_statement)
+ (end_interface_statement)
+ (end_do_loop_statement)
+ (end_if_statement)
+ (end_select_statement)
+] @keyword
+
+(end_type_statement) @type
 
 (string_literal) @string
 (number_literal) @number
-(statement_label) @number
-(statement_label_reference) @number
 (boolean_literal) @boolean
 (comment) @comment
-(custom_directive) @custom_directive
-
-[
- (derived_type)
- (derived_type_statement)
- (import_statement)
- (intrinsic_type)
- (type_name)
-] @type
-
-(intrinsic_type) @type.builtin
-
-(base_type_specifier
-  (identifier) @type)
-
-[
- (module_statement)
- (submodule_statement)
-] @module
-
-[
- (abstract_specifier)
- (access_specifier)
- (block_label)
- (block_label_start_expression)
- (none)
- (procedure)
- (procedure_attributes)
- (procedure_qualifier)
- (type_qualifier)
-] @attribute
 
 [
  "#define"
  "#elif"
+ "#else"
  "#endif"
  "#if"
  "#ifdef"
- (base_type_specifier)
- (block_construct)
- (contains_statement)
+ "#ifndef"
+ "#include"
+] @preproc
+
+[
+ (intrinsic_type)
+ "allocatable"
+ "attributes"
+ "device"
+ "dimension"
+ "endtype"
+ "global"
+ "grid_global"
+ "host"
+ "import"
+ "in"
+ "inout"
+ "intent"
+ "optional"
+ "out"
+ "pointer"
+ "type"
+ "generic"
+ "value"
+] @type
+
+[
+ "contains"
+ "private"
+ "public"
+] @variable.special
+
+[
+ (none)
+ "implicit"
+] @attribute
+
+[
  (default)
- (end_associate_statement)
- (end_block_construct_statement)
- (end_block_data_statement)
- (end_coarray_critical_statement)
- (end_coarray_team_statement)
- (end_do_loop_statement)
- (end_enum_statement)
- (end_enumeration_type_statement)
- (end_forall_statement)
- (end_function_statement)
- (end_if_statement)
- (end_interface_statement)
- (end_module_procedure_statement)
- (end_module_statement)
- (end_program_statement)
- (end_select_statement)
- (end_submodule_statement)
- (end_subroutine_statement)
- (end_type_statement)
- (end_where_statement)
- (enum_statement)
- (enumeration_type_statement)
- (enumerator_statement)
- (equivalence_statement)
- (function_statement)
- (implicit_statement)
- (interface_statement)
- (keyword_statement)
- (language_binding)
- (namelist_statement)
- (print_statement)
- (procedure_statement)
- (program_statement)
- (subroutine_statement)
- (module_procedure_statement)
+ (procedure_qualifier)
+ "abstract"
+ "bind"
+ "call"
+ "class"
+ "continue"
+ "cycle"
+ "endenum"
+ "endfunction"
+ "endinterface"
+ "endmodule"
+ "endprocedure"
+ "endprogram"
+ "endsubmodule"
+ "endsubroutine"
+ "enum"
+ "enumerator"
+ "equivalence"
+ "exit"
+ "extends"
+ "format"
+ "function"
+ "goto"
+ "include"
+ "interface"
+ "intrinsic"
+ "non_intrinsic"
+ "module"
+ "namelist"
+ "only"
+ "parameter"
+ "print"
+ "procedure"
+ "program"
+ "read"
+ "stop"
+ "submodule"
+ "subroutine"
+ "use"
+ "write"
+ "return"
 ] @keyword
 
-(use_statement "use" @keyword)
-(use_statement "intrinsic" @keyword)
-(included_items "only" @keyword)
-(allocate_statement "allocate" @keyword)
-(deallocate_statement "deallocate" @keyword)
-(subroutine_call "call" @keyword)
-(do_statement "do" @keyword)
-(while_statement "while" @keyword)
-(if_statement ["if" "then"] @keyword)
-(elseif_clause ["else" "if" "elseif"] @keyword)
-(else_clause "else" @keyword)
-(open_statement "open" @keyword)
-(write_statement "write" @keyword)
-(private_statement "private" @keyword)
-(public_statement "public" @keyword)
+; conditionals
+[
+ "else"
+ "elseif"
+ "elsewhere"
+ "endif"
+ "endwhere"
+ "if"
+ "then"
+ "where"
+ "select"
+ "case"
+] @keyword
 
-
-(select_case_statement "select" @keyword "case" @keyword)
-(select_type_statement "select" @keyword "type" @keyword)
-(select_rank_statement "select" @keyword "rank" @keyword)
-(case_statement "case" @keyword)
-(type_statement "type" @keyword)
-(rank_statement "rank" @keyword)
-
+; loops
+[
+ "do"
+ "enddo"
+ "forall"
+ "while"
+] @keyword
 
 [
  "*"
@@ -125,6 +165,9 @@
  ">="
  "=="
  "/="
+] @operator
+
+[
  ".and."
  ".or."
  ".lt."
@@ -135,9 +178,9 @@
  ".eqv."
  ".neqv."
  ".ne."
-] @operator
+ ".not."
+] @keyword
 
-;; Brackets
 [
  "("
  ")"
@@ -147,12 +190,10 @@
  ">>>"
 ] @punctuation.bracket
 
-;; Delimiter
 [
  "::"
  ","
  "%"
- ":"
 ] @punctuation.delimiter
 
 "&" @punctuation.special
@@ -161,13 +202,13 @@
   (identifier) @variable.parameter)
 
 (program_statement
-  (name) @variable)
+  (name) @type)
 
 (module_statement
-  (name) @variable)
+  (name) @type)
 
 (submodule_statement
-  (module_name) (name) @variable)
+  (module_name) @variable (name) @type)
 
 (function_statement
   (name) @function)
@@ -178,14 +219,17 @@
 (module_procedure_statement
   (name) @function)
 
-(end_program_statement
+(interface_statement
   (name) @variable)
+
+(end_program_statement
+  (name) @type)
 
 (end_module_statement
-  (name) @variable)
+  (name) @type)
 
 (end_submodule_statement
-  (name) @variable)
+  (name) @type)
 
 (end_function_statement
   (name) @function)
@@ -196,6 +240,15 @@
 (end_module_procedure_statement
   (name) @function)
 
+(end_interface_statement
+  (name) @variable)
+
+(derived_type_statement
+  (type_name) @type)
+
+(end_type_statement
+  (name) @type)
+
 (subroutine_call
   (identifier) @function)
 
@@ -203,4 +256,15 @@
   name: (identifier) @keyword)
 
 (derived_type_member_expression
-  (type_member) @property)
+  (type_member) @function)
+
+(call_expression
+  (identifier) @function)
+
+; select type / select case: the generic lists above give "type" @type and
+; "class"/(default) @keyword; these context patterns come last so they win and
+; the whole construct is coloured as one conditional.
+(select_type_statement ["select" "type"] @keyword)
+(select_rank_statement ["select" "rank"] @keyword)
+(type_statement ["type" "class" "is" (default)] @keyword)
+(case_statement ["case" (default)] @keyword)
